@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>JoJoWiki - Home</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="sidebar">
+        <h1>JOJOWIKI</h1>
+        <ul>
+            <li><a href="index.html" class="active">🏠 Home</a></li>
+            <li><a href="admin.html">⚙️ Admin Page</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h2>Explore the World of JoJo</h2>
+        </div>
+        
+        <div class="card-grid" id="standGrid">
+            <!-- Data will be loaded here via JS -->
+            <p>Loading Stands...</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://660408542393663264c017ed.mockapi.io/stands"; // Replace with your MockAPI URL
+
+        function loadStands() {
+            fetch(API_URL)
+                .then(res => res.json())
+                .then(data => {
+                    const grid = document.getElementById('standGrid');
+                    grid.innerHTML = data.map(stand => `
+                        <div class="card">
+                            <div class="card-img-wrapper">
+                                <img src="${stand.img || 'https://via.placeholder.com/200'}" alt="${stand.name}">
+                            </div>
+                            <div class="card-info">
+                                <div class="card-title">${stand.name}</div>
+                                <div class="card-user">User: ${stand.user}</div>
+                                <div style="font-size: 12px; color: #8a2be2; margin-top:5px;">
+                                    Pwr: ${stand.power} | Spd: ${stand.speed}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                });
+        }
+        loadStands();
+    </script>
+</body>
+</html>

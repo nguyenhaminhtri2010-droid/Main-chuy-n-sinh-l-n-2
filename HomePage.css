@@ -1,0 +1,147 @@
+        :root {
+            --bg-main: #1e1e1e; 
+            --bg-sidebar: #111111;
+            --bg-card: #333333;
+            --text-white: #ffffff;
+            --text-yellow: #ffd700;
+            --text-gray: #cccccc;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-white);
+            display: flex; 
+        }
+        .sidebar {
+            width: 200px;
+            background-color: var(--bg-sidebar);
+            height: 100vh; /* Cao bằng toàn bộ màn hình */
+            position: fixed; /* Cố định khi cuộn chuột */
+            padding: 30px 20px;
+            box-sizing: border-box;
+            border-right: 1px solid #222;
+        }
+
+        .sidebar h1 {
+            color: var(--text-yellow);
+            font-size: 22px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar ul li {
+            margin-bottom: 25px;
+        }
+
+        .sidebar ul li a {
+            color: var(--text-gray);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+        }
+
+        .sidebar ul li a:hover {
+            color: var(--text-white);
+        }
+
+        .sidebar ul li a span {
+            margin-right: 10px; /* Khoảng cách giữa icon và chữ */
+            font-size: 16px;
+        }
+
+        /* --- MAIN CONTENT (NỘI DUNG CHÍNH) --- */
+        .main-content {
+            margin-left: 200px; /* Chừa chỗ cho sidebar */
+            padding: 40px 60px;
+            width: calc(100% - 200px);
+            box-sizing: border-box;
+        }
+
+        /* Header (Tiêu đề và thanh tìm kiếm) */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #444;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .search-input {
+            background-color: #333;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 20px;
+            color: white;
+            width: 250px;
+            outline: none;
+        }
+
+        /* Lưới hiển thị các thẻ (Grid) */
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* Bắt buộc chia đều 3 cột */
+            gap: 25px; /* Khoảng cách giữa các thẻ */
+        }
+
+        /* Từng thẻ (Card) */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-5px); /* Hiệu ứng nảy lên nhẹ khi di chuột */
+        }
+
+        /* Khung chứa ảnh */
+        .card-img-wrapper {
+            width: 100%;
+            height: 180px; /* Khóa cứng chiều cao ảnh */
+            background-color: #222;
+            overflow: hidden;
+        }
+
+        /* Thuộc tính ảnh bên trong */
+        .card-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Lấp đầy khung mà không bị méo tỉ lệ */
+            display: block;
+        }
+
+        /* Phần chữ dưới ảnh */
+        .card-title {
+            text-align: center;
+            padding: 15px;
+            font-weight: bold;
+            color: var(--text-yellow);
+            font-size: 16px;
+        }

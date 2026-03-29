@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>JoJo Admin - Database</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="sidebar">
+        <h1>JOJO ADMIN</h1>
+        <ul>
+            <li><a href="index.html">🏠 Home</a></li>
+            <li><a href="admin.html" class="active">⚙️ Admin Page</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <h2>Manage Stand Database</h2>
+        
+        <div class="admin-grid">
+            <div class="form-container">
+                <form id="standForm">
+                    <input type="text" id="name" placeholder="Stand Name (e.g. Star Platinum)" required>
+                    <input type="text" id="user" placeholder="User (e.g. Jotaro Kujo)" required>
+                    <input type="text" id="img" placeholder="Image URL">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <input type="text" id="power" placeholder="Power (A-E)">
+                        <input type="text" id="speed" placeholder="Speed (A-E)">
+                    </div>
+                    <button type="submit">ADD STAND</button>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Stand</th>
+                            <th>User</th>
+                            <th>Stats</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://660408542393663264c017ed.mockapi.io/stands";
+
+        // 1. Load data into table
+        function fetchTable() {
+            fetch(API_URL)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById('adminTableBody');
+                    tbody.innerHTML = data.map(stand => `
+                        <tr>
+                            <td><strong>${stand.name}</strong></td>
+                            <td>${stand.user}</td>
+                            <td>P: ${stand.power} / S: ${stand.speed}</td>
+                            <td><button class="btn-delete" onclick="deleteStand('${stand.id}')">Delete</button></td>
+                        </tr>
+                    `).join('');
+                });
+        }
+
+        // 2. Add New Stand
+        document.getElementById('standForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const newStand = {
+                name: document.getElementById('name').value,
+                user: document.getElementById('user').value,
+                img: document.getElementById('img').value,
+                power: document.getElementById('power').value,
+                speed: document.getElementById('speed').value
+            };
+
+            fetch(API_URL, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(newStand)
+            }).then(() => {
+                this.reset();
+                fetchTable();
+            });
+        });
+
+        // 3. Delete Stand
+        function deleteStand(id) {
+            if(confirm('Are you sure?')) {
+                fetch(`${API_URL}/${id}`, { method: 'DELETE' })
+                    .then(() => fetchTable());
+            }
+        }
+
+        fetchTable();
+    </script>
+</body>
+</html>

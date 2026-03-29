@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Firebase Firestore - Đề 2</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; line-height: 1.6; }
+        .container { max-width: 500px; background: #f4f4f4; padding: 20px; border-radius: 8px; }
+        .status { font-weight: bold; margin-bottom: 15px; }
+        .hidden { display: none; }
+        button { cursor: pointer; padding: 8px 15px; margin-top: 10px; }
+        #score-board { margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Bài Tập Lưu Điểm Hệ Thống</h2>
+    
+    <div id="auth-status" class="status">Đang kiểm tra trạng thái...</div>
+    
+    <div id="quiz-section">
+        <p>Câu hỏi: 1 + 1 bằng mấy?</p>
+        <input type="number" id="answer" placeholder="Nhập câu trả lời">
+        <br>
+        <button id="btn-submit">Nộp bài và Lưu điểm</button>
+    </div>
+
+    <div id="score-board" class="hidden">
+        <h3>Lịch sử của bạn:</h3>
+        <ul id="history-list"></ul>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    // Thêm Firestore SDK
+    import { getFirestore, collection, addDoc, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT_ID.appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app); // Khởi tạo Firestore
+
+    let currentUser = null;
+
+    // 1. Theo dõi trạng thái đăng nhập
+    onAuthStateChanged(auth, (user) => {
+        const statusDiv = document.getElementById('auth-status');
+        if (user) {
+            currentUser = user;
+            statusDiv.innerHTML = `Đã đăng nhập: <span style="color:blue">${user.email}</span>`;
+            document.getElementById('score-board').classList.remove('hidden');
+            loadScores();
+        } else {
+            currentUser = null;
+            statusDiv.innerHTML = `<span style="color:red">Vui lòng đăng nhập để lưu điểm!</span>`;
+            document.getElementById('score-board').classList.add('hidden');
+        }
+    });
+
+    // 2. Chức năng lưu điểm vào Firestore
+    document.getElementById('btn-submit').addEventListener('click', async () => {
+        if (!currentUser) {
+            alert("Bạn phải đăng nhập trước!");
+            return;
+        }
+
+        const answer = document.getElementById('answer').value;
+        const score = (answer == "2") ? 10 : 0; // Tính điểm đơn giản
+
+        try {
+            // Cấu trúc dữ liệu lưu trữ: Tên, Điểm, Thời gian
+            await addDoc(collection(db, "quiz_scores"), {
+                uid: currentUser.uid,
+                email: currentUser.email,
+                score: score,
+                timestamp: serverTimestamp() // Thời gian hoàn thành
+            });
+
+            alert("Lưu điểm thành công!");
+            loadScores(); // Cập nhật lại danh sách hiển thị
+        } catch (e) {
+            console.error("Lỗi khi lưu: ", e);
+            alert("Lỗi bảo mật hoặc kết nối!");
+        }
+    });
+
+    // 3. Hiển thị lịch sử điểm (chỉ của user hiện tại)
+    async function loadScores() {
+        const q = query(collection(db, "quiz_scores"), where("uid", "==", currentUser.uid));
+        const querySnapshot = await getDocs(q);
+        const list = document.getElementById('history-list');
+        list.innerHTML = "";
+        querySnapshot.forEach((doc) => {
+            const data = doc.data();
+            const li = document.createElement('li');
+            li.textContent = `Điểm: ${data.score} - Ngày: ${data.timestamp?.toDate().toLocaleString()}`;
+            list.appendChild(li);
+        });
+    }
+</script>
+</body>
+</html>

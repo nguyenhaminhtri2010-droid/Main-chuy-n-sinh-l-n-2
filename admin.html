@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>JoJoWiki - Stand Management</title>
+    <style>
+        :root {
+            --bg-body: #121212;
+            --bg-card: #1e1e1e;
+            --jojo-gold: #ffcc00; /* Màu vàng rực rỡ của logo JoJo */
+            --jojo-purple: #8a2be2; /* Màu tím đặc trưng */
+            --text-color: #e0e0e0;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-color);
+            display: flex;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 240px;
+            background: #000;
+            height: 100vh;
+            position: fixed;
+            padding: 20px;
+            border-right: 2px solid var(--jojo-purple);
+        }
+
+        .sidebar h1 {
+            color: var(--jojo-gold);
+            font-style: italic;
+            text-shadow: 2px 2px #555;
+            text-align: center;
+        }
+
+        /* FORM & TABLE CONTAINER */
+        .container {
+            margin-left: 280px;
+            padding: 40px;
+            width: 100%;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 30px;
+        }
+
+        /* DESIGN CHO FORM */
+        .stand-form {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 15px;
+            border-top: 5px solid var(--jojo-gold);
+        }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: var(--jojo-gold); font-weight: bold; }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background: #2d2d2d;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--jojo-purple);
+            color: white;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        button:hover { background: #9b4dff; }
+
+        /* DESIGN CHO BẢNG */
+        table {
+            width: 100%;
+            background: var(--bg-card);
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th { background: #333; color: var(--jojo-gold); padding: 15px; text-align: left; }
+        td { padding: 15px; border-bottom: 1px solid #333; }
+        .stand-img { width: 60px; height: 60px; object-fit: cover; border-radius: 50%; border: 2px solid var(--jojo-purple); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h1>JOJO ADMIN</h1>
+        <p style="text-align: center; font-size: 12px; color: #777;">Speedwagon Foundation System</p>
+    </div>
+
+    <div class="container">
+        <h2><span style="color: var(--jojo-purple);">Manage</span> Stand Database</h2>
+        
+        <div class="grid-layout">
+            <div class="stand-form">
+                <form id="standForm">
+                    <div class="input-group">
+                        <label>Tên Stand</label>
+                        <input type="text" id="standName" placeholder="Ví dụ: Star Platinum" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Chủ sở hữu (Stand User)</label>
+                        <input type="text" id="standUser" placeholder="Ví dụ: Jotaro Kujo">
+                    </div>
+                    <div class="input-group">
+                        <label>Link ảnh Stand</label>
+                        <input type="text" id="standImg" placeholder="URL hình ảnh...">
+                    </div>
+
+                    <label>Chỉ số Stand (Stats)</label>
+                    <div class="stats-grid">
+                        <input type="text" id="statPower" placeholder="Sức mạnh (A-E)">
+                        <input type="text" id="statSpeed" placeholder="Tốc độ (A-E)">
+                        <input type="text" id="statRange" placeholder="Tầm xa (A-E)">
+                        <input type="text" id="statDurability" placeholder="Bền bỉ (A-E)">
+                        <input type="text" id="statPrecision" placeholder="Chính xác (A-E)">
+                        <input type="text" id="statPotential" placeholder="Phát triển (A-E)">
+                    </div>
+
+                    <button type="submit">TRIỆU HỒI (LƯU DATA)</button>
+                </form>
+            </div>
+
+            <div class="stand-list">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Stand</th>
+                            <th>User</th>
+                            <th>Stats (P/S/R/D/P/P)</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="standTableBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://6975812e265838bbea9777e7.mockapi.io/WikiList"; // Thay link MockAPI hoặc Server của bạn vào đây
+
+        document.getElementById('standForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newStand = {
+                name: document.getElementById('standName').value,
+                user: document.getElementById('standUser').value,
+                img: document.getElementById('standImg').value,
+                stats: {
+                    power: document.getElementById('statPower').value,
+                    speed: document.getElementById('statSpeed').value,
+                    range: document.getElementById('statRange').value,
+                    durability: document.getElementById('statDurability').value,
+                    precision: document.getElementById('statPrecision').value,
+                    potential: document.getElementById('statPotential').value
+                }
+            };
+
+            fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newStand)
+            })
+            .then(res => res.json())
+            .then(() => {
+                alert("YARE YARE DAZE... Đã thêm thành công!");
+                location.reload(); // Load lại để thấy data mới
+            });
+        });
+    </script>
+</body>
+</html>
